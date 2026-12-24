@@ -150,11 +150,32 @@ function renderFavs() {
   const items = allProducts.filter(p => favs.includes(p.id));
   document.getElementById('favGrid').innerHTML = items.length ? items.map(createCardHTML).join('') : '<div class="empty-msg">В избранном пусто</div>';
 }
-
 function checkout() {
   const items = allProducts.filter(p => cart.includes(p.id));
-  const text = `Привет! Хочу заказать из ${SHOP_NAME}:\n` + items.map((i, idx) => `${idx + 1}. ${i['Название']} (${i['Размер']}) — ${i['Цена']}`).join('\n');
-  window.open(`https://t.me{MANAGER_USERNAME}?text=${encodeURIComponent(text)}`, '_blank');
+  const orderId = Math.floor(1000 + Math.random() * 9000);
+  const orderText = `Привет! Заказ #${orderId} (${SHOP_NAME}):\n\n` + items.map((i, idx) => `${idx + 1}. ${i['Название']} (Размер: ${i['Размер']}) — ${i['Цена']}`).join('\n');
+  const tgUrl = `https://t.me{MANAGER_USERNAME}?text=${encodeURIComponent(orderText)}`;
+
+  const oldModal = document.getElementById('orderModal');
+  if (oldModal) oldModal.remove();
+
+  const modal = document.createElement('div');
+  modal.id = 'orderModal';
+  modal.style.cssText = 'position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.85);z-index:999;display:flex;align-items:center;justify-content:center;padding:16px;';
+  modal.innerHTML = `<div style="background:#171717;border:1px solid #2c2c2e;border-radius:16px;padding:20px;width:100%;max-width:360px;text-align:center;"><div style="font-size:18px;font-weight:800;margin-bottom:6px;">ЗАКАЗ #${orderId}</div><div style="font-size:13px;color:#8e8e93;margin-bottom:14px;">Нажмите кнопку ниже, чтобы отправить заказ менеджеру в Telegram:</div><div style="background:#0d0d0d;border:1px solid #2c2c2e;border-radius:10px;padding:12px;font-size:12px;text-align:left;white-space:pre-line;margin-bottom:16px;color:#e5e5ea;">${orderText}</div><button id="sendTgBtn" style="width:100%;background:#ffffff;color:#000000;border:none;padding:14px;border-radius:12px;font-size:14px;font-weight:700;cursor:pointer;margin-bottom:8px;">ОТПРАВИТЬ МЕНЕДЖЕРУ ↗</button><button id="copyOrderBtn" style="width:100%;background:#2c2c2e;color:#ffffff;border:none;padding:12px;border-radius:12px;font-size:13px;font-weight:600;cursor:pointer;margin-bottom:8px;">СКОПИРОВАТЬ ЗАКАЗ</button><button onclick="document.getElementById('orderModal').remove()" style="background:none;border:none;color:#8e8e93;font-size:13px;padding:6px;cursor:pointer;">Закрыть</button></div>`;
+  document.body.appendChild(modal);
+  document.getElementById('sendTgBtn').onclick = () => {
+    if (window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.openTelegramLink) {
+      window.Telegram.WebApp.openTelegramLink(tgUrl);
+    } else {
+      window.open(tgUrl, '_blank');
+    }
+  };
+
+  document.getElementById('copyOrderBtn').onclick = () => {
+    navigator.clipboard.writeText(orderText);
+    document.getElementById('copyOrderBtn').innerText = 'СКОПИРОВАНО ✓';
+  };
 }
 
 function switchTab(tab, btn) {
