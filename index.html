@@ -1,263 +1,173 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Store Mini App</title>
-    <script src="https://telegram.org"></script>
-    <style>
-        :root {
-            --bg: #0d0d0d;
-            --card-bg: #171717;
-            --text: #ffffff;
-            --text-muted: #8e8e93;
-            --border: #2c2c2e;
-            --accent: #ffffff;
-            --accent-text: #000000;
-        }
-        * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; -webkit-tap-highlight-color: transparent; }
-        body { background-color: var(--bg); color: var(--text); padding-bottom: 80px; }
-        
-        header { padding: 16px; border-bottom: 1px solid var(--border); }
-        .shop-title { font-size: 18px; font-weight: 800; letter-spacing: 1px; text-transform: uppercase; }
-        .shop-sub { font-size: 11px; color: var(--text-muted); letter-spacing: 2px; margin-top: 2px; text-transform: uppercase; }
-
-        .search-box { padding: 12px 16px 8px; }
-        .search-input { width: 100%; background: var(--card-bg); border: 1px solid var(--border); color: var(--text); padding: 12px 16px; border-radius: 20px; font-size: 14px; outline: none; }
-        .search-input::placeholder { color: var(--text-muted); }
-
-        .filters-row { display: flex; gap: 8px; overflow-x: auto; padding: 8px 16px; scrollbar-width: none; }
-        .filters-row::-webkit-scrollbar { display: none; }
-        .chip { background: transparent; border: 1px solid var(--border); color: var(--text); padding: 6px 14px; border-radius: 16px; font-size: 13px; white-space: nowrap; cursor: pointer; transition: 0.2s; }
-        .chip.active { background: var(--accent); color: var(--accent-text); border-color: var(--accent); font-weight: 600; }
-
-        .section-header { display: flex; justify-content: space-between; align-items: center; padding: 16px 16px 12px; }
-        .section-title { font-size: 15px; font-weight: 800; letter-spacing: 1px; text-transform: uppercase; }
-        .items-count { font-size: 12px; color: var(--text-muted); }
-
-        .grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; padding: 0 16px; }
-        .card { background: var(--card-bg); border-radius: 12px; overflow: hidden; display: flex; flex-direction: column; position: relative; border: 1px solid #222; }
-        .card-img-wrap { position: relative; width: 100%; padding-top: 115%; background: #1f1f1f; }
-        .card-img { position: absolute; top: 0; left: 0; width: 100%; height: 100%; object-fit: cover; }
-        .fav-btn { position: absolute; top: 8px; right: 8px; width: 30px; height: 30px; border-radius: 50%; background: rgba(0,0,0,0.5); border: none; color: #fff; font-size: 16px; display: flex; align-items: center; justify-content: center; cursor: pointer; }
-        .fav-btn.active { color: #ff3b30; }
-        
-        .card-body { padding: 10px; display: flex; flex-direction: column; flex-grow: 1; justify-content: space-between; }
-        .card-title { font-size: 13px; font-weight: 600; line-height: 1.3; margin-bottom: 4px; text-transform: uppercase; }
-        .card-meta { font-size: 12px; color: var(--text-muted); margin-bottom: 6px; }
-        .card-price { font-size: 13px; font-weight: 700; margin-bottom: 10px; }
-        .add-btn { width: 100%; background: transparent; border: 1px solid var(--border); color: var(--text); padding: 8px; border-radius: 8px; font-size: 12px; font-weight: 600; text-transform: uppercase; cursor: pointer; }
-        .add-btn.in-cart { background: var(--accent); color: var(--accent-text); border-color: var(--accent); }
-
-        .page { display: none; }
-        .page.active { display: block; }
-        .cart-list { padding: 0 16px; display: flex; flex-direction: column; gap: 12px; }
-        .cart-item { display: flex; gap: 12px; background: var(--card-bg); padding: 10px; border-radius: 12px; align-items: center; }
-        .cart-item img { width: 60px; height: 60px; border-radius: 8px; object-fit: cover; }
-        .cart-item-info { flex-grow: 1; }
-        .remove-btn { background: none; border: none; color: #ff3b30; font-size: 13px; cursor: pointer; padding: 4px; }
-        .checkout-box { padding: 16px; }
-        .checkout-btn { width: 100%; background: var(--accent); color: var(--accent-text); border: none; padding: 14px; border-radius: 12px; font-size: 15px; font-weight: 700; cursor: pointer; }
-        .empty-msg { text-align: center; color: var(--text-muted); padding: 40px 16px; font-size: 14px; }
-
-        .bottom-nav { position: fixed; bottom: 0; left: 0; width: 100%; background: #121212; border-top: 1px solid var(--border); display: flex; justify-content: space-around; padding: 10px 0 16px; z-index: 100; }
-        .nav-item { background: none; border: none; color: var(--text-muted); font-size: 11px; display: flex; flex-direction: column; align-items: center; gap: 4px; cursor: pointer; position: relative; }
-        .nav-item.active { color: var(--text); font-weight: 600; }
-        .nav-icon { font-size: 18px; }
-        .badge { position: absolute; top: -4px; right: -8px; background: #fff; color: #000; font-size: 10px; font-weight: 700; padding: 1px 5px; border-radius: 10px; }
-    </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Store Mini App</title>
+<script src="https://telegram.org"></script>
+<style>
+:root { --bg: #0d0d0d; --card-bg: #171717; --text: #ffffff; --text-muted: #8e8e93; --border: #2c2c2e; --accent: #ffffff; --accent-text: #000000; }
+* { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; -webkit-tap-highlight-color: transparent; }
+body { background-color: var(--bg); color: var(--text); padding-bottom: 80px; }
+header { padding: 16px; border-bottom: 1px solid var(--border); }
+.shop-title { font-size: 18px; font-weight: 800; letter-spacing: 1px; text-transform: uppercase; }
+.shop-sub { font-size: 11px; color: var(--text-muted); letter-spacing: 2px; margin-top: 2px; text-transform: uppercase; }
+.search-box { padding: 12px 16px 8px; }
+.search-input { width: 100%; background: var(--card-bg); border: 1px solid var(--border); color: var(--text); padding: 12px 16px; border-radius: 20px; font-size: 14px; outline: none; }
+.filters-row { display: flex; gap: 8px; overflow-x: auto; padding: 8px 16px; scrollbar-width: none; }
+.filters-row::-webkit-scrollbar { display: none; }
+.chip { background: transparent; border: 1px solid var(--border); color: var(--text); padding: 6px 14px; border-radius: 16px; font-size: 13px; white-space: nowrap; cursor: pointer; }
+.chip.active { background: var(--accent); color: var(--accent-text); border-color: var(--accent); font-weight: 600; }
+.section-header { display: flex; justify-content: space-between; align-items: center; padding: 16px 16px 12px; }
+.section-title { font-size: 15px; font-weight: 800; letter-spacing: 1px; text-transform: uppercase; }
+.items-count { font-size: 12px; color: var(--text-muted); }
+.grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; padding: 0 16px; }
+.card { background: var(--card-bg); border-radius: 12px; overflow: hidden; display: flex; flex-direction: column; border: 1px solid #222; }
+.card-img-wrap { position: relative; width: 100%; padding-top: 115%; background: #1f1f1f; }
+.card-img { position: absolute; top: 0; left: 0; width: 100%; height: 100%; object-fit: cover; }
+.fav-btn { position: absolute; top: 8px; right: 8px; width: 30px; height: 30px; border-radius: 50%; background: rgba(0,0,0,0.5); border: none; color: #fff; font-size: 16px; cursor: pointer; }
+.fav-btn.active { color: #ff3b30; }
+.card-body { padding: 10px; display: flex; flex-direction: column; flex-grow: 1; justify-content: space-between; }
+.card-title { font-size: 13px; font-weight: 600; line-height: 1.3; margin-bottom: 4px; text-transform: uppercase; }
+.card-meta { font-size: 12px; color: var(--text-muted); margin-bottom: 6px; }
+.card-price { font-size: 13px; font-weight: 700; margin-bottom: 10px; }
+.add-btn { width: 100%; background: transparent; border: 1px solid var(--border); color: var(--text); padding: 8px; border-radius: 8px; font-size: 12px; font-weight: 600; text-transform: uppercase; cursor: pointer; }
+.add-btn.in-cart { background: var(--accent); color: var(--accent-text); border-color: var(--accent); }
+.page { display: none; }
+.page.active { display: block; }
+.cart-list { padding: 0 16px; display: flex; flex-direction: column; gap: 12px; }
+.cart-item { display: flex; gap: 12px; background: var(--card-bg); padding: 10px; border-radius: 12px; align-items: center; }
+.cart-item img { width: 60px; height: 60px; border-radius: 8px; object-fit: cover; }
+.cart-item-info { flex-grow: 1; }
+.remove-btn { background: none; border: none; color: #ff3b30; font-size: 13px; cursor: pointer; }
+.checkout-box { padding: 16px; }
+.checkout-btn { width: 100%; background: var(--accent); color: var(--accent-text); border: none; padding: 14px; border-radius: 12px; font-size: 15px; font-weight: 700; cursor: pointer; }
+.empty-msg { text-align: center; color: var(--text-muted); padding: 40px 16px; font-size: 14px; grid-column: span 2; }
+.bottom-nav { position: fixed; bottom: 0; left: 0; width: 100%; background: #121212; border-top: 1px solid var(--border); display: flex; justify-content: space-around; padding: 10px 0 16px; z-index: 100; }
+.nav-item { background: none; border: none; color: var(--text-muted); font-size: 11px; display: flex; flex-direction: column; align-items: center; gap: 4px; cursor: pointer; position: relative; }
+.nav-item.active { color: var(--text); font-weight: 600; }
+.nav-icon { font-size: 18px; }
+.badge { position: absolute; top: -4px; right: -8px; background: #fff; color: #000; font-size: 10px; font-weight: 700; padding: 1px 5px; border-radius: 10px; }
+</style>
 </head>
 <body>
-
-    <header>
-        <div class="shop-title" id="shopTitle">RESALE STORE</div>
-        <div class="shop-sub" id="shopSub">ARCHIVE & STREETWEAR</div>
-    </header>
-
-    <div id="page-catalog" class="page active">
-        <div class="search-box">
-            <input type="text" class="search-input" id="searchInput" placeholder="Поиск по бренду или названию...">
-        </div>
-        <div class="filters-row" id="categoryFilters"></div>
-        <div class="filters-row" id="sizeFilters"></div>
-        
-        <div class="section-header">
-            <div class="section-title">КАТАЛОГ</div>
-            <div class="items-count" id="itemsCount">Загрузка...</div>
-        </div>
-        <div class="grid" id="catalogGrid"></div>
-    </div>
-
-    <div id="page-cart" class="page">
-        <div class="section-header">
-            <div class="section-title">КОРЗИНА</div>
-        </div>
-        <div class="cart-list" id="cartList"></div>
-        <div class="checkout-box" id="checkoutBox" style="display:none;">
-            <button class="checkout-btn" onclick="checkout()">ОФОРМИТЬ ЗАКАЗ В TELEGRAM</button>
-        </div>
-    </div>
-
-    <div id="page-fav" class="page">
-        <div class="section-header">
-            <div class="section-title">ИЗБРАННОЕ</div>
-        </div>
-        <div class="grid" id="favGrid"></div>
-    </div>
-
-    <nav class="bottom-nav">
-        <button class="nav-item active" onclick="switchTab('catalog', this)">
-            <span class="nav-icon">⊞</span>
-            <span>Каталог</span>
-        </button>
-        <button class="nav-item" onclick="switchTab('cart', this)">
-            <span class="nav-icon">🛒</span>
-            <span>Корзина</span>
-            <span class="badge" id="cartBadge" style="display:none;">0</span>
-        </button>
-        <button class="nav-item" onclick="switchTab('fav', this)">
-            <span class="nav-icon">♡</span>
-            <span>Избранное</span>
-        </button>
-    </nav>
-
+<header>
+<div class="shop-title" id="shopTitle">RESALE STORE</div>
+<div class="shop-sub" id="shopSub">ARCHIVE & STREETWEAR</div>
+</header>
+<div id="page-catalog" class="page active">
+<div class="search-box"><input type="text" class="search-input" id="searchInput" placeholder="Поиск по бренду или названию..."></div>
+<div class="filters-row" id="categoryFilters"></div>
+<div class="filters-row" id="sizeFilters"></div>
+<div class="section-header"><div class="section-title">КАТАЛОГ</div><div class="items-count" id="itemsCount">Загрузка...</div></div>
+<div class="grid" id="catalogGrid"></div>
+</div>
+<div id="page-cart" class="page">
+<div class="section-header"><div class="section-title">КОРЗИНА</div></div>
+<div class="cart-list" id="cartList"></div>
+<div class="checkout-box" id="checkoutBox" style="display:none;"><button class="checkout-btn" onclick="checkout()">ОФОРМИТЬ ЗАКАЗ В TELEGRAM</button></div>
+</div>
+<div id="page-fav" class="page">
+<div class="section-header"><div class="section-title">ИЗБРАННОЕ</div></div>
+<div class="grid" id="favGrid"></div>
+</div>
+<nav class="bottom-nav">
+<button class="nav-item active" onclick="switchTab('catalog', this)"><span class="nav-icon">⊞</span><span>Каталог</span></button>
+<button class="nav-item" onclick="switchTab('cart', this)"><span class="nav-icon">🛒</span><span>Корзина</span><span class="badge" id="cartBadge" style="display:none;">0</span></button>
+<button class="nav-item" onclick="switchTab('fav', this)"><span class="nav-icon">♡</span><span>Избранное</span></button>
+</nav>
     <script>
-        const SHOP_NAME = "DEMO STORE";
-        const SHOP_SUBTITLE = "ARCHIVE & STREETWEAR";
-        const MANAGER_USERNAME = "jameson1337";
-        const SHEET_CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vTPJugvqxJ_OzecWiTZ56rJUsi_wTbimViW8VBZiOnHZ8cSsLn2pa99gty0kY66tqdkfJMluOHsu6NE/pub?gid=0&single=true&output=csv";
+const SHOP_NAME = "DEMO STORE";
+const SHOP_SUBTITLE = "ARCHIVE & STREETWEAR";
+const MANAGER_USERNAME = "durov";
+const SHEET_CSV_URL = "https://google.com";
 
-        document.getElementById('shopTitle').innerText = SHOP_NAME;
-        document.getElementById('shopSub').innerText = SHOP_SUBTITLE;
+document.getElementById('shopTitle').innerText = SHOP_NAME;
+document.getElementById('shopSub').innerText = SHOP_SUBTITLE;
+if (window.Telegram && window.Telegram.WebApp) { window.Telegram.WebApp.expand(); }
 
-        const tg = window.Telegram.WebApp;
-        tg.expand();
+let allProducts = [], cart = [], favs = [], selectedCategory = 'Все', selectedSize = 'Все', searchQuery = '';
 
-        let allProducts = [];
-        let cart = JSON.parse(localStorage.getItem('cart') || '[]');
-        let favs = JSON.parse(localStorage.getItem('favs') || '[]');
-        let selectedCategory = 'Все';
-        let selectedSize = 'Все';
-        let searchQuery = '';
-
-        function parseCSV(text) {
-            const lines = text.split('\n').filter(line => line.trim() !== '');
-            const headers = lines[0].split(',').map(h => h.trim().replace(/^"|"$/g, ''));
-            return lines.slice(1).map((line, index) => {
-                const values = line.match(/(".*?"|[^",\s]+)(?=\s*,|\s*$)/g) || line.split(',');
-                let obj = { id: index };
-                headers.forEach((h, i) => {
-                    obj[h] = (values[i] || '').trim().replace(/^"|"$/g, '');
-                });
-                return obj;
-            });
-        }
-
-        async function loadProducts() {
-            try {
-                const res = await fetch(SHEET_CSV_URL);
-                const csvText = await res.text();
-                const parsed = parseCSV(csvText);
-                allProducts = parsed.filter(item => item['Статус'] && item['Статус'].toLowerCase() === 'в наличии');
-                renderFilters();
-                renderCatalog();
-                updateCartBadge();
-            } catch (e) {
-                document.getElementById('itemsCount').innerText = 'Ошибка загрузки таблицы';
-            }
-        }
-
-        function renderFilters() {
-            const categories = ['Все', ...new Set(allProducts.map(p => p['Категория']).filter(Boolean))];
-            const sizes = ['Все', ...new Set(allProducts.map(p => p['Размер']).filter(Boolean))];
-
-            document.getElementById('categoryFilters').innerHTML = categories.map(cat => 
-                `<button class="chip ${cat === selectedCategory ? 'active' : ''}" onclick="setCategory('${cat}')">${cat}</button>`
-            ).join('');
-
-            document.getElementById('sizeFilters').innerHTML = sizes.map(size => 
-              <button class="chip ${size === selectedSize ? 'active' : ''}" onclick="setSize('${size}')">${size}</button>
-).join('');
+function parseCSV(text) {
+  const lines = text.split(/\r?\n/).filter(l => l.trim() !== '');
+  const headers = lines[0].split(',').map(h => h.trim().replace(/^"|"$/g, ''));
+  return lines.slice(1).map((line, index) => {
+    const values = line.split(',');
+    let obj = { id: index };
+    headers.forEach((h, i) => { obj[h] = (values[i] || '').trim().replace(/^"|"$/g, ''); });
+    return obj;
+  });
 }
-function setCategory(cat) { selectedCategory = cat; renderFilters(); renderCatalog(); }
-function setSize(size) { selectedSize = size; renderFilters(); renderCatalog(); }
-document.getElementById('searchInput').addEventListener('input', (e) => {
-searchQuery = e.target.value.toLowerCase();
-renderCatalog();
-});
+
+async function loadProducts() {
+  try {
+    const res = await fetch(SHEET_CSV_URL);
+    const csvText = await res.text();
+    const parsed = parseCSV(csvText);
+    allProducts = parsed.filter(item => item['Статус'] && item['Статус'].toLowerCase().includes('наличии'));
+    renderFilters();
+    renderCatalog();
+  } catch (e) {
+    document.getElementById('itemsCount').innerText = 'Ошибка загрузки';
+  }
+}
+
+function renderFilters() {
+  const cats = ['Все', ...new Set(allProducts.map(p => p['Категория']).filter(Boolean))];
+  const sizes = ['Все', ...new Set(allProducts.map(p => p['Размер']).filter(Boolean))];
+  document.getElementById('categoryFilters').innerHTML = cats.map(c => `<button class="chip ${c === selectedCategory ? 'active' : ''}" onclick="setCat('${c}')">${c}</button>`).join('');
+  document.getElementById('sizeFilters').innerHTML = sizes.map(s => `<button class="chip ${s === selectedSize ? 'active' : ''}" onclick="setSize('${s}')">${s}</button>`).join('');
+}
+
+function setCat(c) { selectedCategory = c; renderFilters(); renderCatalog(); }
+function setSize(s) { selectedSize = s; renderFilters(); renderCatalog(); }
+document.getElementById('searchInput').addEventListener('input', e => { searchQuery = e.target.value.toLowerCase(); renderCatalog(); });
+
 function createCardHTML(item) {
-const isFav = favs.includes(item.id);
-const inCart = cart.includes(item.id);
-return <div class="card"> <div class="card-img-wrap"> <img class="card-img" src="${item['Фото']}" alt="${item['Название']}" onerror="this.src='https://placeholder.com'"> <button class="fav-btn ${isFav ? 'active' : ''}" onclick="toggleFav(${item.id})">${isFav ? '♥' : '♡'}</button> </div> <div class="card-body"> <div> <div class="card-title">${item['Название']}</div> <div class="card-meta">${item['Размер']} • ${item['Состояние']}</div> <div class="card-price">${item['Цена']}</div> </div> <button class="add-btn ${inCart ? 'in-cart' : ''}" onclick="toggleCart(${item.id})"> ${inCart ? 'В КОРЗИНЕ ✓' : 'В КОРЗИНУ'} </button> </div> </div>;
+  const isFav = favs.includes(item.id);
+  const inCart = cart.includes(item.id);
+  const imgUrl = item['Фото'] || 'https://placehold.co';
+  return `<div class="card"><div class="card-img-wrap"><img class="card-img" src="${imgUrl}" onerror="this.src='https://placehold.co'"><button class="fav-btn ${isFav ? 'active' : ''}" onclick="toggleFav(${item.id})">${isFav ? '♥' : '♡'}</button></div><div class="card-body"><div><div class="card-title">${item['Название']}</div><div class="card-meta">${item['Размер']} • ${item['Состояние']}</div><div class="card-price">${item['Цена']}</div></div><button class="add-btn ${inCart ? 'in-cart' : ''}" onclick="toggleCart(${item.id})">${inCart ? 'В КОРЗИНЕ ✓' : 'В КОРЗИНУ'}</button></div></div>`;
 }
+
 function renderCatalog() {
-const filtered = allProducts.filter(p => {
-const matchCat = selectedCategory === 'Все' || p['Категория'] === selectedCategory;
-const matchSize = selectedSize === 'Все' || p['Размер'] === selectedSize;
-const matchSearch = (p['Название'] + ' ' + p['Бренд']).toLowerCase().includes(searchQuery);
-return matchCat && matchSize && matchSearch;
-});
-document.getElementById('itemsCount').innerText = Показано: ${filtered.length};
-document.getElementById('catalogGrid').innerHTML = filtered.length
-? filtered.map(createCardHTML).join('')
-: 'Ничего не найдено';
+  const filtered = allProducts.filter(p => (selectedCategory === 'Все' || p['Категория'] === selectedCategory) && (selectedSize === 'Все' || p['Размер'] === selectedSize) && (p['Название'] + ' ' + p['Бренд']).toLowerCase().includes(searchQuery));
+  document.getElementById('itemsCount').innerText = `Показано: ${filtered.length}`;
+  document.getElementById('catalogGrid').innerHTML = filtered.length ? filtered.map(createCardHTML).join('') : '<div class="empty-msg">Ничего не найдено</div>';
 }
-function toggleFav(id) {
-favs = favs.includes(id) ? favs.filter(i => i !== id) : [...favs, id];
-localStorage.setItem('favs', JSON.stringify(favs));
-renderCatalog();
-renderFavs();
-}
-function toggleCart(id) {
-cart = cart.includes(id) ? cart.filter(i => i !== id) : [...cart, id];
-localStorage.setItem('cart', JSON.stringify(cart));
-renderCatalog();
-renderFavs();
-renderCart();
-updateCartBadge();
-}
-function updateCartBadge() {
-const badge = document.getElementById('cartBadge');
-badge.innerText = cart.length;
-badge.style.display = cart.length > 0 ? 'block' : 'none';
-}
+
+function toggleFav(id) { favs = favs.includes(id) ? favs.filter(i => i !== id) : [...favs, id]; renderCatalog(); renderFavs(); }
+function toggleCart(id) { cart = cart.includes(id) ? cart.filter(i => i !== id) : [...cart, id]; renderCatalog(); renderFavs(); renderCart(); updateBadge(); }
+function updateBadge() { const b = document.getElementById('cartBadge'); b.innerText = cart.length; b.style.display = cart.length ? 'block' : 'none'; }
+
 function renderCart() {
-const items = allProducts.filter(p => cart.includes(p.id));
-const list = document.getElementById('cartList');
-const box = document.getElementById('checkoutBox');
-if (!items.length) {
-list.innerHTML = 'Корзина пока пуста';
-box.style.display = 'none';
-return;
+  const items = allProducts.filter(p => cart.includes(p.id));
+  document.getElementById('checkoutBox').style.display = items.length ? 'block' : 'none';
+  document.getElementById('cartList').innerHTML = items.length ? items.map(i => `<div class="cart-item"><img src="${i['Фото']}"><div class="cart-item-info"><div class="card-title">${i['Название']}</div><div class="card-meta">${i['Размер']} | ${i['Цена']}</div></div><button class="remove-btn" onclick="toggleCart(${i.id})">Удалить</button></div>`).join('') : '<div class="empty-msg">Корзина пока пуста</div>';
 }
-box.style.display = 'block';
-list.innerHTML = items.map(item => <div class="cart-item"> <img src="${item['Фото']}"> <div class="cart-item-info"> <div class="card-title">${item['Название']}</div> <div class="card-meta">Размер: ${item['Размер']} | ${item['Цена']}</div> </div> <button class="remove-btn" onclick="toggleCart(${item.id})">Удалить</button> </div>).join('');
-}
+
 function renderFavs() {
-const items = allProducts.filter(p => favs.includes(p.id));
-document.getElementById('favGrid').innerHTML = items.length
-? items.map(createCardHTML).join('')
-: 'В избранном пусто';
+  const items = allProducts.filter(p => favs.includes(p.id));
+  document.getElementById('favGrid').innerHTML = items.length ? items.map(createCardHTML).join('') : '<div class="empty-msg">В избранном пусто</div>';
 }
+
 function checkout() {
-const items = allProducts.filter(p => cart.includes(p.id));
-let text = Привет! Хочу оформить заказ из каталога ${SHOP_NAME}:\n\n;
-items.forEach((item, i) => {
-text += ${i + 1}. ${item['Название']} (Размер: ${item['Размер']}) — ${item['Цена']}\n;
-});
-const url = https://t.me{MANAGER_USERNAME}?text=${encodeURIComponent(text)};
-tg.openTelegramLink(url);
+  const items = allProducts.filter(p => cart.includes(p.id));
+  const text = `Привет! Хочу заказать из ${SHOP_NAME}:\n` + items.map((i, idx) => `${idx + 1}. ${i['Название']} (${i['Размер']}) — ${i['Цена']}`).join('\n');
+  window.open(`https://t.me{MANAGER_USERNAME}?text=${encodeURIComponent(text)}`, '_blank');
 }
+
 function switchTab(tab, btn) {
-document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
-document.querySelectorAll('.nav-item').forEach(b => b.classList.remove('active'));
-document.getElementById('page-' + tab).classList.add('active');
-btn.classList.add('active');
-if (tab === 'cart') renderCart();
-if (tab === 'fav') renderFavs();
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(b => b.classList.remove('active'));
+  document.getElementById('page-' + tab).classList.add('active');
+  btn.classList.add('active');
+  if (tab === 'cart') renderCart();
+  if (tab === 'fav') renderFavs();
 }
+
 loadProducts();
-        </script>
+</script>
 </body>
 </html>
 
