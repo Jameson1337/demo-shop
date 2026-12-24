@@ -71,10 +71,21 @@ header { padding: 16px; border-bottom: 1px solid var(--border); }
 <div class="section-header"><div class="section-title">ИЗБРАННОЕ</div></div>
 <div class="grid" id="favGrid"></div>
 </div>
-<nav class="bottom-nav">
-<button class="nav-item active" onclick="switchTab('catalog', this)"><span class="nav-icon">⊞</span><span>Каталог</span></button>
-<button class="nav-item" onclick="switchTab('cart', this)"><span class="nav-icon">🛒</span><span>Корзина</span><span class="badge" id="cartBadge" style="display:none;">0</span></button>
-<button class="nav-item" onclick="switchTab('fav', this)"><span class="nav-icon">♡</span><span>Избранное</span></button>
+<div id="page-profile" class="page">
+  <div style="display:flex;flex-direction:column;align-items:center;padding:28px 16px 20px;">
+    <div id="userAvatar" style="width:76px;height:76px;border-radius:50%;background:#2c2c2e;display:flex;align-items:center;justify-content:center;font-size:34px;margin-bottom:12px;overflow:hidden;">👤</div>
+    <div id="userName" style="font-size:18px;font-weight:700;margin-bottom:2px;">Покупатель</div>
+    <div id="userHandle" style="font-size:14px;color:#8e8e93;margin-bottom:4px;">@username</div>
+    <div id="userId" style="font-size:12px;color:#636366;font-family:monospace;">Telegram ID: —</div>
+  </div>
+  <div class="section-header"><div class="section-title">ИСТОРИЯ ЗАКАЗОВ</div></div>
+  <div id="historyList" style="padding:0 16px;display:flex;flex-direction:column;gap:10px;"></div>
+</div>
+   <nav class="bottom-nav">
+  <button class="nav-item active" onclick="switchTab('catalog', this)"><span class="nav-icon">⊞</span><span>Каталог</span></button>
+  <button class="nav-item" onclick="switchTab('cart', this)"><span class="nav-icon">🛒</span><span>Корзина</span><span class="badge" id="cartBadge" style="display:none;">0</span></button>
+  <button class="nav-item" onclick="switchTab('fav', this)"><span class="nav-icon">♡</span><span>Избранное</span></button>
+  <button class="nav-item" onclick="switchTab('profile', this)"><span class="nav-icon">👤</span><span>Профиль</span></button>
 </nav>
     <script>
 const SHOP_NAME = "DEMO STORE";
@@ -84,7 +95,18 @@ const SHEET_CSV_URL = "https://docs.google.com/spreadsheets/d/e/2PACX-1vTPJugvqx
 
 document.getElementById('shopTitle').innerText = SHOP_NAME;
 document.getElementById('shopSub').innerText = SHOP_SUBTITLE;
-if (window.Telegram && window.Telegram.WebApp) { window.Telegram.WebApp.expand(); }
+let orderHistory = JSON.parse(localStorage.getItem('orderHistory') || '[]');
+if (window.Telegram && window.Telegram.WebApp) {
+  window.Telegram.WebApp.expand();
+  const u = window.Telegram.WebApp.initDataUnsafe && window.Telegram.WebApp.initDataUnsafe.user;
+  if (u) {
+    document.getElementById('userName').innerText = [u.first_name, u.last_name].filter(Boolean).join(' ');
+    if (u.username) document.getElementById('userHandle').innerText = '@' + u.username;
+    document.getElementById('userId').innerText = 'Telegram ID: ' + u.id;
+    if (u.photo_url) document.getElementById('userAvatar').innerHTML = '<img src="' + u.photo_url + '" style="width:100%;height:100%;object-fit:cover;">';
+  }
+}
+
 
 let allProducts = [], cart = [], favs = [], selectedCategory = 'Все', selectedSize = 'Все', searchQuery = '';
 
@@ -155,6 +177,10 @@ function checkout() {
   const orderId = Math.floor(1000 + Math.random() * 9000);
   const orderText = `Привет! Заказ #${orderId} (${SHOP_NAME}):\n\n` + items.map((i, idx) => `${idx + 1}. ${i['Название']} (Размер: ${i['Размер']}) — ${i['Цена']}`).join('\n');
   const tgUrl = "https://t.me/" + MANAGER_USERNAME + "?text=" + encodeURIComponent(orderText);
+      const summary = items.map(i => `${i['Название']} (${i['Размер']}) — ${i['Цена']}`).join(', ');
+  orderHistory.unshift({ id: orderId, date: new Date().toLocaleDateString('ru-RU'), items: summary });
+  localStorage.setItem('orderHistory', JSON.stringify(orderHistory));
+
 
 
 
@@ -180,6 +206,13 @@ function checkout() {
   };
 }
 
+function renderHistory() {
+  const list = document.getElementById('historyList');
+  list.innerHTML = orderHistory.length
+    ? orderHistory.map(o => `<div style="background:#171717;border:1px solid #222;border-radius:12px;padding:12px;"><div style="display:flex;justify-content:space-between;font-size:13px;font-weight:700;margin-bottom:6px;"><span>Заказ #${o.id}</span><span style="color:#8e8e93;font-weight:400;font-size:12px;">${o.date}</span></div><div style="font-size:12px;color:#d1d1d6;line-height:1.4;">${o.items}</div></div>`).join('')
+    : '<div style="color:#8e8e93;font-size:14px;padding:10px 0;">У вас пока нет заказов.</div>';
+}
+
 function switchTab(tab, btn) {
   document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
   document.querySelectorAll('.nav-item').forEach(b => b.classList.remove('active'));
@@ -187,10 +220,12 @@ function switchTab(tab, btn) {
   btn.classList.add('active');
   if (tab === 'cart') renderCart();
   if (tab === 'fav') renderFavs();
+  if (tab === 'profile') renderHistory();
 }
 
 loadProducts();
 </script>
 </body>
 </html>
+
 
